@@ -3,11 +3,11 @@ import { Link } from 'react-router'
 function Navbar({ user, handleLogout }) {
   return (
     <nav>
-      <Link to='/'>Homepage</Link>
+      <Link to='/'>Home</Link>
       {user 
       ? 
       (<>
-        <Link to='/dashboard'>Dashboard</Link>
+        <Link to='/my-garden'>My Garden</Link>
       <button onClick={handleLogout}>Sign Out</button>
       </>) : 
       (<>
