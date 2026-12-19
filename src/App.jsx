@@ -35,6 +35,11 @@ function App() {
           path="/dashboard"
           element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
         />
+        <Route
+          path="/my-garden"
+          element={<Navigate to="/dashboard" />}
+        />
+        <Route path="*" element={<h1>Page Not Found</h1>} />
       </Routes>
     </div>
   );
