@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router";
-import { getGardenPlant } from "../services/gardenService";
+import { useParams, Link, useNavigate } from "react-router";
+import { getGardenPlant , updateGardenPlant,} from "../services/gardenService";
 
 function EditGardenPlant() {
   const { id } = useParams();
+
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     customName: "",
@@ -11,6 +13,8 @@ function EditGardenPlant() {
     notes: "",
     status: "Healthy",
   });
+
+  const [submitting, setSubmitting] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -46,19 +50,42 @@ function EditGardenPlant() {
     });
   }
 
-  if (loading) {
-    return <p>Loading garden plant...</p>;
+  async function handleSubmit(event) {
+  event.preventDefault();
+
+
+  try {
+    setSubmitting(true);
+    setError("")
+
+    await updateGardenPlant(id, formData);
+    navigate(`/garden/${id}`);
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+        "Unable to update garden plant."
+    );
+  }finally{
+    setSubmitting(false)
   }
 
-  if (error) {
-    return <p>{error}</p>;
-  }
+}
+
+if (loading) {
+  return <p>Loading garden plant...</p>;
+}
+
+if (error) {
+  return <p>{error}</p>;
+}
+
+
 
   return (
     <main>
       <h1>Edit Garden Plant</h1>
 
-      <form>
+      <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="customName">Custom Name:</label>
 
@@ -112,8 +139,8 @@ function EditGardenPlant() {
           />
         </div>
 
-        <button type="button" disabled>
-          Save Changes
+        <button type="submit" disabled={submitting}>
+          {submitting? "Saving...":"Save Changes"}
         </button>
 
         <Link to={`/garden/${id}`}>Cancel</Link>
