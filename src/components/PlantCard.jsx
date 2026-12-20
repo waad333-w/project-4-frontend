@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 function PlantCard({ plant }) {
   return (
     <article>
@@ -20,6 +21,10 @@ function PlantCard({ plant }) {
       <p>Watering: {plant.watering}</p>
 
       <p>Sunlight: {plant.sunlight}</p>
+      
+      <Link to={`/plants/${plant.externalId}`}>
+      View Details
+      </Link>
     </article>
   );
 }
