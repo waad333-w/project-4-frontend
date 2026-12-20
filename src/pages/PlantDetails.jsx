@@ -4,24 +4,61 @@ import { getPlantDetails } from "../services/plantService";
 
 function PlantDetails() {
   const { externalId } = useParams();
+
   const [plant, setPlant] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
+
     async function fetchPlant() {
       try {
+        setLoading(true);
+        setError("");
+        setPlant(null);
+
         const data = await getPlantDetails(externalId);
 
-        setPlant(data);
+        if (active) {
+          setPlant(data);
+        }
       } catch (err) {
-        console.log(err);
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+            "Unable to load plant details."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
     fetchPlant();
+
+    return () => {
+      active = false;
+    };
   }, [externalId]);
 
-  if (!plant) {
+  if (loading) {
     return <p>Loading plant details...</p>;
+  }
+
+  if (error) {
+    return (
+      <main>
+        <p>{error}</p>
+        <Link to="/plants">Back to Explore Plants</Link>
+      </main>
+    );
+  }
+
+  if (!plant) {
+    return <p>Plant not found.</p>;
   }
 
   return (
