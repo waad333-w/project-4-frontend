@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router";
-import { getGardenPlant , updateGardenPlant,} from "../services/gardenService";
+import { getGardenPlant , updateGardenPlant} from "../services/gardenService";
 
 function EditGardenPlant() {
   const { id } = useParams();
@@ -17,7 +17,8 @@ function EditGardenPlant() {
   const [submitting, setSubmitting] = useState(false);
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const[submitError, setSubmitError]= useState("");
 
   useEffect(() => {
     async function fetchGardenPlant() {
@@ -31,7 +32,7 @@ function EditGardenPlant() {
           status: data.status || "Healthy",
         });
       } catch (err) {
-        setError(
+        setLoadError(
           err.response?.data?.message ||
             "Unable to load garden plant."
         );
@@ -52,31 +53,33 @@ function EditGardenPlant() {
 
   async function handleSubmit(event) {
   event.preventDefault();
-
-
   try {
     setSubmitting(true);
-    setError("")
+    setSubmitError("");
 
     await updateGardenPlant(id, formData);
+
     navigate(`/garden/${id}`);
   } catch (err) {
-    setError(
-      err.response?.data?.message ||
-        "Unable to update garden plant."
+    setSubmitError(
+      err.response?.data?.message || "Unable to update garden plant."
     );
-  }finally{
-    setSubmitting(false)
+  } finally {
+    setSubmitting(false);
   }
-
 }
 
-if (loading) {
-  return <p>Loading garden plant...</p>;
+if(loading){
+  return <p>Loading garden plant ...</p>
 }
 
-if (error) {
-  return <p>{error}</p>;
+if (loadError) {
+  return (
+  <main>
+    <p>{loadError}</p>
+    <Link to="/my-garden">Back to My Garden</Link>
+  </main>
+  );
 }
 
 
@@ -84,6 +87,8 @@ if (error) {
   return (
     <main>
       <h1>Edit Garden Plant</h1>
+
+      {submitError && <p>{submitError}</p>}
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -148,5 +153,6 @@ if (error) {
     </main>
   );
 }
+
 
 export default EditGardenPlant;
