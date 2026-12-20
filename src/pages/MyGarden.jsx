@@ -45,7 +45,7 @@ function MyGarden() {
           <h2>Your garden is empty!</h2>
           <p>Start building your garden by exploring plants.</p>
 
-          <Link to="/explore-plants">
+          <Link to="/plants">
             Explore Plants
           </Link>
         </section>
