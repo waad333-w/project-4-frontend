@@ -10,20 +10,45 @@ function ExplorePlants() {
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
+  const [total, setTotal] = useState(0);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
+
     async function fetchPlants() {
       try {
+        setLoading(true);
+        setError("");
+
         const data = await getPlants(page, search, category);
 
-        setPlants(data.plants);
-        setLastPage(data.lastPage);
+        if (active) {
+          setPlants(data.plants);
+          setLastPage(data.lastPage);
+          setTotal(data.total);
+        }
       } catch (err) {
-        console.log(err);
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+            "Unable to load plants. Please try again."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
     fetchPlants();
+
+    return () => {
+      active = false;
+    };
   }, [page, search, category]);
 
   function handleSearch(event) {
@@ -82,21 +107,33 @@ function ExplorePlants() {
         </select>
       </div>
 
-      <section>
-        {plants.map((plant) => (
-          <PlantCard
-            key={plant.externalId}
-            plant={plant}
-          />
-        ))}
-      </section>
+      {loading && <p>Loading plants...</p>}
 
-      {plants.length > 0 && (
-        <Pagination
-          page={page}
-          lastPage={lastPage}
-          setPage={setPage}
-        />
+      {!loading && error && <p>{error}</p>}
+
+      {!loading && !error && plants.length === 0 && (
+        <p>No plants found. Try another search or filter.</p>
+      )}
+
+      {!loading && !error && plants.length > 0 && (
+        <>
+          <p>{total} plants found</p>
+
+          <section>
+            {plants.map((plant) => (
+              <PlantCard
+                key={plant.externalId}
+                plant={plant}
+              />
+            ))}
+          </section>
+
+          <Pagination
+            page={page}
+            lastPage={lastPage}
+            setPage={setPage}
+          />
+        </>
       )}
     </main>
   );
