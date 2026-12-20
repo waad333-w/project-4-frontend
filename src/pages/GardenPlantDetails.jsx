@@ -1,11 +1,16 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router";
-import { getGardenPlant } from "../services/gardenService";
+import { useParams, useNavigate, Link } from "react-router";
+import { getGardenPlant , deleteGardenPlant} from "../services/gardenService";
 
 function GardenPlantDetails() {
   const { id } = useParams();
 
+  const navigate = useNavigate();
+
   const [gardenPlant, setGardenPlant] = useState(null);
+
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     async function fetchGardenPlant() {
@@ -24,6 +29,24 @@ function GardenPlantDetails() {
   if (!gardenPlant) {
     return <p>Loading garden plant...</p>;
   }
+
+  async function handleDelete() {
+  try {
+    setDeleting(true);
+    setDeleteError("");
+
+    await deleteGardenPlant(id);
+
+    navigate("/my-garden");
+  } catch (err) {
+    setDeleteError(
+      err.response?.data?.message ||
+        "Unable to delete garden plant."
+    );
+  } finally {
+    setDeleting(false);
+  }
+}
 
   const plant = gardenPlant.plant;
 
@@ -71,6 +94,16 @@ function GardenPlantDetails() {
       <p>Sunlight: {plant?.sunlight}</p>
 
       <p>Soil: {plant?.soil}</p>
+
+
+      {deleteError && <p>{deleteError}</p>}
+
+    <button type="button" onClick={handleDelete} disabled={deleting}>
+     {deleting ? "Deleting..." : "Delete Plant"}
+    </button>
+
+
+
     </main>
   );
 }
