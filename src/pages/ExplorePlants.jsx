@@ -6,11 +6,12 @@ function ExplorePlants() {
   const [plants, setPlants] = useState([]);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
 
   useEffect(() => {
     async function fetchPlants() {
       try {
-        const data = await getPlants(1, search);
+        const data = await getPlants(1, search, category);
 
         setPlants(data.plants);
       } catch (err) {
@@ -19,7 +20,7 @@ function ExplorePlants() {
     }
 
     fetchPlants();
-  }, [search]);
+  }, [search, category]);
 
   function handleSearch(event) {
     event.preventDefault();
@@ -52,6 +53,23 @@ function ExplorePlants() {
           Clear
         </button>
       </form>
+
+      <div>
+        <label htmlFor="category">Filter Plants: </label>
+
+        <select
+          id="category"
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+        >
+          <option value="">All Plants</option>
+          <option value="Indoor">Indoor</option>
+          <option value="Outdoor">Outdoor</option>
+          <option value="Edible">Edible</option>
+          <option value="Annual">Annual</option>
+          <option value="Perennial">Perennial</option>
+        </select>
+      </div>
 
       <section>
         {plants.map((plant) => (
