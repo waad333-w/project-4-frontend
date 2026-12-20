@@ -31,6 +31,13 @@ function GardenPlantDetails() {
   }
 
   async function handleDelete() {
+
+    const confirmed=window.confirm(
+        "Are you sure you want to remove this plant from your garden?"
+    );
+
+    if(!confirmed) return;
+    
   try {
     setDeleting(true);
     setDeleteError("");
