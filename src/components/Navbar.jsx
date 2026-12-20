@@ -4,6 +4,7 @@ function Navbar({ user, handleLogout }) {
   return (
     <nav>
       <Link to='/'>Home</Link>
+      <Link to='/plants'>Explore Plants</Link>
       {user 
       ? 
       (<>
