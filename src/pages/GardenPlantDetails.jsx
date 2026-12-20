@@ -4,31 +4,70 @@ import { getGardenPlant , deleteGardenPlant} from "../services/gardenService";
 
 function GardenPlantDetails() {
   const { id } = useParams();
-
   const navigate = useNavigate();
 
   const [gardenPlant, setGardenPlant] = useState(null);
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    async function fetchGardenPlant() {
-      try {
-        const data = await getGardenPlant(id);
+useEffect(() => {
+  let active = true;
 
+  async function fetchGardenPlant() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getGardenPlant(id);
+
+      if (active) {
         setGardenPlant(data);
-      } catch (err) {
-        console.log(err);
+      }
+    } catch (err) {
+      if (active) {
+        setError(
+          err.response?.data?.message ||
+            "Unable to load garden plant."
+        );
+      }
+    } finally {
+      if (active) {
+        setLoading(false);
       }
     }
-
-    fetchGardenPlant();
-  }, [id]);
-
-  if (!gardenPlant) {
-    return <p>Loading garden plant...</p>;
   }
+
+  fetchGardenPlant();
+
+  return () => {
+    active = false;
+  };
+}, [id]);
+
+
+if (loading) {
+  return <p>Loading garden plant...</p>;
+}
+
+if (error) {
+  return (
+    <main>
+      <p>{error}</p>
+      <Link to="/my-garden">Back to My Garden</Link>
+    </main>
+  );
+}
+
+if (!gardenPlant) {
+  return (
+    <main>
+      <p>Garden plant not found.</p>
+      <Link to="/my-garden">Back to My Garden</Link>
+    </main>
+  );
+}
 
   async function handleDelete() {
 
