@@ -1,56 +1,162 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router";
-import { getGardenPlants } from "../services/gardenService";
-import GardenPlantCard from "../components/GardenPlantCard";
+import { useParams, useNavigate, Link } from "react-router";
+import {
+  getGardenPlant,
+  deleteGardenPlant,
+} from "../services/gardenService";
 
-function Dashboard({ user }) {
-  const [gardenPlants, setGardenPlants] = useState([]);
+function GardenPlantDetails() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [gardenPlant, setGardenPlant] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    async function fetchGardenPlants() {
-      try {
-        const data = await getGardenPlants();
+    let active = true;
 
-        setGardenPlants(data);
+    async function fetchGardenPlant() {
+      try {
+        setLoading(true);
+        setError("");
+        setDeleteError("");
+        setGardenPlant(null);
+
+        const data = await getGardenPlant(id);
+
+        if (active) {
+          setGardenPlant(data);
+        }
       } catch (err) {
-        console.log(err);
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+              "Unable to load garden plant."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
-    fetchGardenPlants();
-  }, []);
+    fetchGardenPlant();
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  async function handleDelete() {
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this plant from your garden?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(true);
+      setDeleteError("");
+
+      await deleteGardenPlant(id);
+
+      navigate("/my-garden");
+    } catch (err) {
+      setDeleteError(
+        err.response?.data?.message ||
+          "Unable to delete garden plant."
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  if (loading) {
+    return <p>Loading garden plant...</p>;
+  }
+
+  if (error) {
+    return (
+      <main>
+        <p>{error}</p>
+
+        <Link to="/my-garden">Back to My Garden</Link>
+      </main>
+    );
+  }
+
+  if (!gardenPlant) {
+    return (
+      <main>
+        <p>Garden plant not found.</p>
+
+        <Link to="/my-garden">Back to My Garden</Link>
+      </main>
+    );
+  }
+
+  const plant = gardenPlant.plant;
 
   return (
-    <div>
-      <h1>Welcome {user.username}</h1>
+    <main>
+      <Link to="/my-garden">Back to My Garden</Link>
 
-      <h2>My Garden</h2>
+      <h1>
+        {gardenPlant.customName || plant?.commonName}
+      </h1>
 
-      <p>Manage your personal plant collection.</p>
+      <p>Plant: {plant?.commonName}</p>
 
-      {gardenPlants.length === 0 ? (
-        <section>
-          <h3>Your garden is empty</h3>
+      <p>Scientific Name: {plant?.scientificName}</p>
 
-          <p>
-            Start exploring plants and add your favorites
-            to your personal garden.
-          </p>
-
-          <Link to="/plants">Explore Plants</Link>
-        </section>
+      {plant?.image ? (
+        <img
+          src={plant.image}
+          alt={plant.commonName}
+          width="300"
+        />
       ) : (
-        <section>
-          {gardenPlants.map((gardenPlant) => (
-            <GardenPlantCard
-              key={gardenPlant._id}
-              gardenPlant={gardenPlant}
-            />
-          ))}
-        </section>
+        <p>No image available</p>
       )}
-    </div>
+
+      <h2>My Plant Information</h2>
+
+      <p>Status: {gardenPlant.status}</p>
+
+      <p>
+        Watering Frequency:{" "}
+        {gardenPlant.wateringFrequency || "Not specified"}
+      </p>
+
+      <p>Notes: {gardenPlant.notes || "No notes"}</p>
+
+      <Link to={`/garden/${gardenPlant._id}/edit`}>
+        Edit Plant
+      </Link>
+
+      <h2>General Plant Care</h2>
+
+      <p>Watering: {plant?.watering}</p>
+
+      <p>Sunlight: {plant?.sunlight}</p>
+
+      <p>Soil: {plant?.soil}</p>
+
+      {deleteError && <p>{deleteError}</p>}
+
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={deleting}
+      >
+        {deleting ? "Deleting..." : "Delete Plant"}
+      </button>
+    </main>
   );
 }
 
-export default Dashboard;
+export default GardenPlantDetails;
