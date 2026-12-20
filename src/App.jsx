@@ -7,6 +7,7 @@ import SignInPage from "./pages/SigninPage";
 import Dashboard from "./pages/Dashboard";
 import { logout } from "./services/authService";
 import ExplorePlants from "./pages/ExplorePlants";
+import GardenPlantDetails from "./pages/GardenPlantDetails";
 
 function App() {
   function  getUserFromToken (){
@@ -42,6 +43,12 @@ function App() {
         />
         <Route path="/plants" element={<ExplorePlants />} />
         <Route path="*" element={<h1>Page Not Found</h1>} />
+
+        <Route path="/garden/:id" element={user ? <GardenPlantDetails /> : <Navigate to="/sign-in" />
+  }
+/>
+
+
       </Routes>
     </div>
   );
