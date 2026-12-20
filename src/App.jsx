@@ -5,10 +5,12 @@ import SignupPage from "./pages/SignupPage";
 import Homepage from "./pages/Homepage";
 import SignInPage from "./pages/SigninPage";
 import Dashboard from "./pages/Dashboard";
-import { logout } from "./services/authService";
+import MyGarden from "./pages/MyGarden";
 import ExplorePlants from "./pages/ExplorePlants";
 import GardenPlantDetails from "./pages/GardenPlantDetails";
 import EditGardenPlant from "./pages/EditGardenPlant";
+
+import { logout } from "./services/authService";
 
 function App() {
   function  getUserFromToken (){
@@ -38,19 +40,20 @@ function App() {
           path="/dashboard"
           element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
         />
-        <Route
-          path="/my-garden"
-          element={<Navigate to="/dashboard" />}
-        />
+        <Route path="/my-garden"element={user ? <MyGarden /> : <Navigate to="/sign-in" />
+  }
+/>
         <Route path="/plants" element={<ExplorePlants />} />
-        <Route path="*" element={<h1>Page Not Found</h1>} />
+        
 
         <Route path="/garden/:id" element={user ? <GardenPlantDetails /> : <Navigate to="/sign-in" />
   }
 />
-<Route path="/garden/:id/edit" element={ user ? <EditGardenPlant /> : <Navigate to="/sign-in" />
+       <Route path="/garden/:id/edit" element={ user ? <EditGardenPlant /> : <Navigate to="/sign-in" />
   }
 />
+
+ <Route path="*" element={<h1>Page Not Found</h1>} />
 
 
       </Routes>
