@@ -60,6 +60,10 @@ function GardenPlantDetails() {
 
       <p>Notes: {gardenPlant.notes || "No notes"}</p>
 
+      <Link to={`/garden/${gardenPlant._id}/edit`}>
+      Edit Plant
+      </Link>
+
       <h2>General Plant Care</h2>
 
       <p>Watering: {plant?.watering}</p>
