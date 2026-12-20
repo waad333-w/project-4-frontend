@@ -9,7 +9,7 @@ function Homepage() {
           Discover plants, learn how to care for them,
           and grow your own personal garden.
         </p>
-
+        <Link to="/plants">Explore Plants</Link>
         <Link to="/my-garden">My Garden</Link>
       </section>
 
