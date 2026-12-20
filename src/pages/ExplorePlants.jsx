@@ -1,35 +1,46 @@
 import { useState, useEffect } from "react";
 import { getPlants } from "../services/plantService";
 import PlantCard from "../components/PlantCard";
+import Pagination from "../components/Pagination";
 
 function ExplorePlants() {
   const [plants, setPlants] = useState([]);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
 
   useEffect(() => {
     async function fetchPlants() {
       try {
-        const data = await getPlants(1, search, category);
+        const data = await getPlants(page, search, category);
 
         setPlants(data.plants);
+        setLastPage(data.lastPage);
       } catch (err) {
         console.log(err);
       }
     }
 
     fetchPlants();
-  }, [search, category]);
+  }, [page, search, category]);
 
   function handleSearch(event) {
     event.preventDefault();
     setSearch(searchInput.trim());
+    setPage(1);
   }
 
   function handleClearSearch() {
     setSearchInput("");
     setSearch("");
+    setPage(1);
+  }
+
+  function handleCategoryChange(event) {
+    setCategory(event.target.value);
+    setPage(1);
   }
 
   return (
@@ -60,7 +71,7 @@ function ExplorePlants() {
         <select
           id="category"
           value={category}
-          onChange={(event) => setCategory(event.target.value)}
+          onChange={handleCategoryChange}
         >
           <option value="">All Plants</option>
           <option value="Indoor">Indoor</option>
@@ -79,6 +90,14 @@ function ExplorePlants() {
           />
         ))}
       </section>
+
+      {plants.length > 0 && (
+        <Pagination
+          page={page}
+          lastPage={lastPage}
+          setPage={setPage}
+        />
+      )}
     </main>
   );
 }
