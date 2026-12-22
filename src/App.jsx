@@ -9,6 +9,7 @@ import ExplorePlants from "./pages/ExplorePlants";
 import GardenPlantDetails from "./pages/GardenPlantDetails";
 import EditGardenPlant from "./pages/EditGardenPlant";
 import PlantDetails from "./pages/PlantDetails";
+import IdentifyPlant from "./pages/IdentifyPlant";
 
 import { logout } from "./services/authService";
 
@@ -53,6 +54,7 @@ function App() {
 
  <Route path="*" element={<h1>Page Not Found</h1>} />
 
+<Route path="/identify"element={user ? <IdentifyPlant />: <Navigate to="/sign-in" />}/>
 
       </Routes>
     </div>

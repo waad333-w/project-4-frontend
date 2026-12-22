@@ -8,6 +8,7 @@ function Navbar({ user, handleLogout }) {
       {user 
       ? 
       (<>
+        <Link to='/identify'>Identify Plant</Link>
         <Link to='/my-garden'>My Garden</Link>
       <button onClick={handleLogout}>Sign Out</button>
       </>) : 
