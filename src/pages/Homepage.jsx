@@ -33,9 +33,13 @@ function Homepage() {
         <h2>Identify a Plant</h2>
         <p>
           Upload a plant photo to identify its species
-          using AI.
+          using AI and discover its care requirements.
         </p>
-        <p> soon...</p>
+        
+        <Link to="/identify">
+         Identify a Plant
+        </Link>
+        
       </section>
     </main>
   );
