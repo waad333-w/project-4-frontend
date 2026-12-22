@@ -38,7 +38,6 @@ function IdentifyPlant() {
 
     setImage(file);
 
-    // Create image preview
     const reader = new FileReader();
 
     reader.onload = () => {
@@ -81,8 +80,8 @@ function IdentifyPlant() {
       <h1>Identify a Plant</h1>
 
       <p>
-        Upload a photo of a plant and let AI
-        identify its species and care requirements.
+        Upload a photo to discover your plant
+        and learn how to care for it.
       </p>
 
       <form onSubmit={handleSubmit}>
@@ -106,8 +105,6 @@ function IdentifyPlant() {
 
         {preview && (
           <div>
-            <h2>Image Preview</h2>
-
             <img
               src={preview}
               alt="Uploaded plant"
@@ -122,14 +119,16 @@ function IdentifyPlant() {
         >
           {loading
             ? "Identifying Plant..."
+            : result
+            ? "Identify Again"
             : "Identify Plant"}
         </button>
       </form>
 
       {loading && (
         <p>
-          AI is identifying your plant.
-          Please wait...
+          Identifying your plant and retrieving
+          care information. Please wait...
         </p>
       )}
 
@@ -156,14 +155,6 @@ function IdentifyPlant() {
 
           {result.plant ? (
             <>
-              {result.plant.image && (
-                <img
-                  src={result.plant.image}
-                  alt={result.plant.commonName}
-                  width="300"
-                />
-              )}
-
               <h2>About This Plant</h2>
 
               <p>
@@ -189,11 +180,9 @@ function IdentifyPlant() {
                 Soil: {result.plant.soil}
               </p>
 
-              <Link
-                to={`/plants/${result.plant.externalId}`}
-              >
-                View Plant Details
-              </Link>
+              {result.message && (
+                <p>{result.message}</p>
+              )}
 
               <AddToGarden
                 key={result.plant.externalId}
@@ -202,7 +191,10 @@ function IdentifyPlant() {
             </>
           ) : (
             <div>
-              <p>{result.message}</p>
+              <p>
+                {result.message ||
+                  "Plant information is unavailable."}
+              </p>
 
               <Link to="/plants">
                 Explore Other Plants
@@ -213,7 +205,7 @@ function IdentifyPlant() {
       )}
 
       <p>
-        Powered by{" "}
+        Plant identification powered by{" "}
         <a
           href="https://my.plantnet.org/"
           target="_blank"
@@ -221,6 +213,7 @@ function IdentifyPlant() {
         >
           Pl@ntNet
         </a>
+        .
       </p>
     </main>
   );

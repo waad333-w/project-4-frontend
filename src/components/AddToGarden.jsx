@@ -47,6 +47,8 @@ function AddToGarden({ externalId }) {
     <section>
       <h2>Add to my Garden</h2>
 
+      <p>Personalize your plant below. All fields are optional.</p>
+
       {error && <p>{error}</p>}
 
       <form onSubmit={handleSubmit}>
@@ -72,7 +74,7 @@ function AddToGarden({ externalId }) {
             name="wateringFrequency"
             value={formData.wateringFrequency}
             onChange={handleChange}
-            placeholder="Every 7 days"
+            placeholder="Your preferred watering schedule"
           />
         </div>
 
