@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router";
 import { getPlantDetails } from "../services/plantService";
+import AddToGarden from "../components/AddToGarden";
 
-function PlantDetails() {
+function PlantDetails({user}) {
   const { externalId } = useParams();
 
   const [plant, setPlant] = useState(null);
@@ -92,6 +93,16 @@ function PlantDetails() {
       <p>Sunlight: {plant.sunlight}</p>
 
       <p>Soil: {plant.soil}</p>
+
+      {user ? (
+     <AddToGarden key={plant.externalId} externalId={plant.externalId}/>
+) : (
+  <p>
+    <Link to="/sign-in">Sign In</Link> to add this
+    plant to your garden.
+  </p>
+)}
+
     </main>
   );
 }

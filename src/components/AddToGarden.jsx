@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { addGardenPlant } from "../services/gardenService";
 
+
 function AddToGarden({ externalId }) {
   const navigate = useNavigate();
 

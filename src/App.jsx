@@ -42,8 +42,8 @@ function App() {
 />
         <Route path="/plants" element={<ExplorePlants />} />
         
-        <Route path="/plants/:externalId"element={<PlantDetails />}/>
-
+        <Route path="/plants/:externalId" element={<PlantDetails user={user} />}/>
+        
         <Route path="/garden/:id" element={user ? <GardenPlantDetails /> : <Navigate to="/sign-in" />
   }
 />
