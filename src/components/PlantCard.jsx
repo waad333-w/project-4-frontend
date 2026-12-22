@@ -1,5 +1,15 @@
 import { Link } from "react-router";
+
 function PlantCard({ plant }) {
+  const hasCategory =
+    plant.category && plant.category !== "Unknown";
+
+  const hasWatering =
+    plant.watering && plant.watering !== "Not available";
+
+  const hasSunlight =
+    plant.sunlight && plant.sunlight !== "Not available";
+
   return (
     <article>
       {plant.image ? (
@@ -16,14 +26,24 @@ function PlantCard({ plant }) {
 
       <p>{plant.scientificName}</p>
 
-      <p>Category: {plant.category}</p>
+      {hasCategory && (
+        <p>Category: {plant.category}</p>
+      )}
 
-      <p>Watering: {plant.watering}</p>
+      {hasWatering && (
+        <p>Watering: {plant.watering}</p>
+      )}
 
-      <p>Sunlight: {plant.sunlight}</p>
-      
+      {hasSunlight && (
+        <p>Sunlight: {plant.sunlight}</p>
+      )}
+
+      {!hasCategory && !hasWatering && !hasSunlight && (
+        <p>Discover this plant and its care requirements.</p>
+      )}
+
       <Link to={`/plants/${plant.externalId}`}>
-      View Details
+        View Details
       </Link>
     </article>
   );
