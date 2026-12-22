@@ -133,13 +133,37 @@ if (!gardenPlant) {
       Edit Plant
       </Link>
 
-      <h2>General Plant Care</h2>
+      <h2>About This Plant</h2>
 
-      <p>Watering: {plant?.watering}</p>
+      <p>
+      {plant?.description || "No description available"}
+     </p>
 
-      <p>Sunlight: {plant?.sunlight}</p>
+      <p>
+      Category: {plant?.category || "Unknown"}
+       </p>
 
-      <p>Soil: {plant?.soil}</p>
+       <h2>General Plant Care</h2>
+
+      <p>
+      Watering: {plant?.watering || "Not available"}
+    </p>
+
+    <p>
+     Sunlight: {plant?.sunlight || "Not available"}
+    </p>
+
+    <p>
+      Soil: {plant?.soil || "Not available"}
+    </p>
+
+   {plant?.careSource === "Gemini" && (
+    <p>
+    Includes AI-generated care guidance.
+    Adjust according to your plant's growing
+    conditions.
+    </p>
+)}
 
 
       {deleteError && <p>{deleteError}</p>}
