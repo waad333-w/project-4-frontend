@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { addGardenPlant } from "../services/gardenService";
 
-
 function AddToGarden({ externalId }) {
   const navigate = useNavigate();
 
@@ -37,19 +36,22 @@ function AddToGarden({ externalId }) {
 
       navigate("/my-garden");
     } catch (err) {
-      setError(err.response?.data?.message || "unable to add plant to garden");
+      setError(
+        err.response?.data?.message ||
+          "Unable to add plant to garden"
+      );
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <section>
-      <h2>Add to my Garden</h2>
+    <section className="add-garden">
+      <h2>Add to My Garden</h2>
 
       <p>Personalize your plant below. All fields are optional.</p>
 
-      {error && <p>{error}</p>}
+      {error && <p className="error">{error}</p>}
 
       <form onSubmit={handleSubmit}>
         <div>
@@ -66,7 +68,9 @@ function AddToGarden({ externalId }) {
         </div>
 
         <div>
-          <label htmlFor="wateringFrequency">Watering Frequency:</label>
+          <label htmlFor="wateringFrequency">
+            Watering Frequency:
+          </label>
 
           <input
             type="text"

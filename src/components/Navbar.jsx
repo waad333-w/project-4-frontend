@@ -1,23 +1,49 @@
-import { Link } from 'react-router'
+import { NavLink, Link } from "react-router";
 
 function Navbar({ user, handleLogout }) {
   return (
-    <nav>
-      <Link to='/'>Home</Link>
-      <Link to='/plants'>Explore Plants</Link>
-      {user 
-      ? 
-      (<>
-        <Link to='/identify'>Identify Plant</Link>
-        <Link to='/my-garden'>My Garden</Link>
-      <button onClick={handleLogout}>Sign Out</button>
-      </>) : 
-      (<>
-        <Link to='/sign-up'>Sign Up</Link>
-        <Link to='/sign-in'>Sign In</Link>
-      </>)}
+    <nav className="navbar">
+      <Link to="/" className="brand">
+        plantify<span>.</span>
+      </Link>
+
+      <div className="nav-links">
+        <NavLink to="/" end>
+          Home
+        </NavLink>
+
+        <NavLink to="/plants">
+          Explore Plants
+        </NavLink>
+
+        {user ? (
+          <>
+            <NavLink to="/identify">
+              Identify Plant
+            </NavLink>
+
+            <NavLink to="/my-garden">
+              My Garden
+            </NavLink>
+
+            <button onClick={handleLogout}>
+              Sign Out
+            </button>
+          </>
+        ) : (
+          <>
+            <NavLink to="/sign-in">
+              Sign In
+            </NavLink>
+
+            <NavLink to="/sign-up" className="nav-signup">
+              Sign Up
+            </NavLink>
+          </>
+        )}
+      </div>
     </nav>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;

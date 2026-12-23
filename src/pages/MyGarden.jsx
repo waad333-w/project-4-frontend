@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import GardenPlantCard from "../components/GardenPlantCard";
@@ -27,35 +26,28 @@ function MyGarden() {
   }, []);
 
   if (loading) {
-    return <p>Loading your garden...</p>;
+    return <main><p className="loading-message">Loading your garden...</p></main>;
   }
 
   if (error) {
-    return <p>{error}</p>;
+    return <main><p className="error">{error}</p></main>;
   }
 
   return (
-    <main>
+    <main className="garden-page">
       <h1>My Garden 🌱</h1>
-
       <p>Manage and take care of your plants.</p>
 
       {gardenPlants.length === 0 ? (
-        <section>
+        <section className="empty-garden">
           <h2>Your garden is empty!</h2>
           <p>Start building your garden by exploring plants.</p>
-
-          <Link to="/plants">
-            Explore Plants
-          </Link>
+          <Link to="/plants">Explore Plants</Link>
         </section>
       ) : (
-        <section>
+        <section className="plant-grid">
           {gardenPlants.map((gardenPlant) => (
-            <GardenPlantCard
-              key={gardenPlant._id}
-              gardenPlant={gardenPlant}
-            />
+            <GardenPlantCard key={gardenPlant._id} gardenPlant={gardenPlant} />
           ))}
         </section>
       )}

@@ -1,6 +1,6 @@
 function Pagination({ page, lastPage, setPage }) {
   return (
-    <div>
+    <div className="pagination">
       <button
         disabled={page <= 1}
         onClick={() => setPage(page - 1)}
@@ -8,7 +8,7 @@ function Pagination({ page, lastPage, setPage }) {
         Previous
       </button>
 
-      <span> Page {page} of {lastPage} </span>
+      <span>Page {page} of {lastPage}</span>
 
       <button
         disabled={page >= lastPage}

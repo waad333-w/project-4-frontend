@@ -11,20 +11,18 @@ function PlantCard({ plant }) {
     plant.sunlight && plant.sunlight !== "Not available";
 
   return (
-    <article>
-      {plant.image ? (
-        <img
-          src={plant.image}
-          alt={plant.commonName}
-          width="200"
-        />
-      ) : (
-        <p>No image available</p>
-      )}
+    <article className="plant-card">
+      <img
+        src={plant.image || "/plant-placeholder.png"}
+        alt={plant.image ? plant.commonName : "Default plant image"}
+        width="200"
+      />
 
       <h2>{plant.commonName}</h2>
 
-      <p>{plant.scientificName}</p>
+      <p className="scientific-name">
+        {plant.scientificName}
+      </p>
 
       {hasCategory && (
         <p>Category: {plant.category}</p>

@@ -34,7 +34,7 @@ function ExplorePlants() {
         if (active) {
           setError(
             err.response?.data?.message ||
-            "Unable to load plants. Please try again."
+              "Unable to load plants. Please try again."
           );
         }
       } finally {
@@ -69,12 +69,11 @@ function ExplorePlants() {
   }
 
   return (
-    <main>
+    <main className="explore-page">
       <h1>Explore Plants</h1>
-
       <p>Discover different plants and their care information.</p>
 
-      <form onSubmit={handleSearch}>
+      <form className="search-form" onSubmit={handleSearch}>
         <input
           type="text"
           placeholder="Search plants..."
@@ -82,17 +81,12 @@ function ExplorePlants() {
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
         />
-
         <button type="submit">Search</button>
-
-        <button type="button" onClick={handleClearSearch}>
-          Clear
-        </button>
+        <button type="button" onClick={handleClearSearch}>Clear</button>
       </form>
 
-      <div>
-        <label htmlFor="category">Filter Plants: </label>
-
+      <div className="filter-controls">
+        <label htmlFor="category">Filter Plants:</label>
         <select
           id="category"
           value={category}
@@ -107,32 +101,23 @@ function ExplorePlants() {
         </select>
       </div>
 
-      {loading && <p>Loading plants...</p>}
+      {loading && <p className="loading-message">Loading plants...</p>}
 
-      {!loading && error && <p>{error}</p>}
+      {!loading && error && <p className="error">{error}</p>}
 
       {!loading && !error && plants.length === 0 && (
-        <p>No plants found. Try another search or filter.</p>
+        <p className="empty-garden">No plants found. Try another search or filter.</p>
       )}
 
       {!loading && !error && plants.length > 0 && (
         <>
           <p>{total} plants found</p>
-
-          <section>
+          <section className="plant-grid">
             {plants.map((plant) => (
-              <PlantCard
-                key={plant.externalId}
-                plant={plant}
-              />
+              <PlantCard key={plant.externalId} plant={plant} />
             ))}
           </section>
-
-          <Pagination
-            page={page}
-            lastPage={lastPage}
-            setPage={setPage}
-          />
+          <Pagination page={page} lastPage={lastPage} setPage={setPage} />
         </>
       )}
     </main>
