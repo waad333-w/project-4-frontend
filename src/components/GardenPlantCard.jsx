@@ -4,16 +4,12 @@ function GardenPlantCard({ gardenPlant }) {
   const plant = gardenPlant.plant;
 
   return (
-    <article>
-      {plant?.image ? (
-        <img
-          src={plant.image}
-          alt={plant.commonName}
-          width="200"
-        />
-      ) : (
-        <p>No image available</p>
-      )}
+    <article className="garden-card">
+      <img
+        src={plant?.image || "/plant-placeholder.png"}
+        alt={plant?.image ? plant.commonName : "Default plant illustration"}
+        width="200"
+      />
 
       <h2>
         {gardenPlant.customName || plant?.commonName}
@@ -24,9 +20,13 @@ function GardenPlantCard({ gardenPlant }) {
           <p>Plant: {plant?.commonName}</p>
         )}
 
-      <p>{plant?.scientificName}</p>
+      <p className="scientific-name">
+        {plant?.scientificName}
+      </p>
 
-      <p>Status: {gardenPlant.status}</p>
+      <p className="plant-status">
+        Status: {gardenPlant.status}
+      </p>
 
       <p>
         Watering Frequency:{" "}

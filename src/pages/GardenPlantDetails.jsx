@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router";
-import { getGardenPlant , deleteGardenPlant} from "../services/gardenService";
+import {
+  getGardenPlant,
+  deleteGardenPlant,
+} from "../services/gardenService";
 
 function GardenPlantDetails() {
   const { id } = useParams();
@@ -12,93 +15,107 @@ function GardenPlantDetails() {
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
 
-useEffect(() => {
-  let active = true;
+  useEffect(() => {
+    let active = true;
 
-  async function fetchGardenPlant() {
+    async function fetchGardenPlant() {
+      try {
+        setLoading(true);
+        setError("");
+        setDeleteError("");
+        setGardenPlant(null);
+
+        const data = await getGardenPlant(id);
+
+        if (active) {
+          setGardenPlant(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+              "Unable to load garden plant."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchGardenPlant();
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  async function handleDelete() {
+    const confirmed = window.confirm(
+      "Are you sure you want to remove this plant from your garden?"
+    );
+
+    if (!confirmed) return;
+
     try {
-      setLoading(true);
-      setError("");
+      setDeleting(true);
+      setDeleteError("");
 
-      const data = await getGardenPlant(id);
+      await deleteGardenPlant(id);
 
-      if (active) {
-        setGardenPlant(data);
-      }
+      navigate("/my-garden");
     } catch (err) {
-      if (active) {
-        setError(
-          err.response?.data?.message ||
-            "Unable to load garden plant."
-        );
-      }
+      setDeleteError(
+        err.response?.data?.message ||
+          "Unable to delete garden plant."
+      );
     } finally {
-      if (active) {
-        setLoading(false);
-      }
+      setDeleting(false);
     }
   }
 
-  fetchGardenPlant();
-
-  return () => {
-    active = false;
-  };
-}, [id]);
-
-
-if (loading) {
-  return <p>Loading garden plant...</p>;
-}
-
-if (error) {
-  return (
-    <main>
-      <p>{error}</p>
-      <Link to="/my-garden">Back to My Garden</Link>
-    </main>
-  );
-}
-
-if (!gardenPlant) {
-  return (
-    <main>
-      <p>Garden plant not found.</p>
-      <Link to="/my-garden">Back to My Garden</Link>
-    </main>
-  );
-}
-
-  async function handleDelete() {
-
-    const confirmed=window.confirm(
-        "Are you sure you want to remove this plant from your garden?"
+  if (loading) {
+    return (
+      <main>
+        <p className="loading-message">
+          Loading garden plant...
+        </p>
+      </main>
     );
-
-    if(!confirmed) return;
-    
-  try {
-    setDeleting(true);
-    setDeleteError("");
-
-    await deleteGardenPlant(id);
-
-    navigate("/my-garden");
-  } catch (err) {
-    setDeleteError(
-      err.response?.data?.message ||
-        "Unable to delete garden plant."
-    );
-  } finally {
-    setDeleting(false);
   }
-}
+
+  if (error) {
+    return (
+      <main className="detail-page">
+        <p className="error">{error}</p>
+
+        <Link to="/my-garden">
+          Back to My Garden
+        </Link>
+      </main>
+    );
+  }
+
+  if (!gardenPlant) {
+    return (
+      <main className="detail-page">
+        <p>Garden plant not found.</p>
+
+        <Link to="/my-garden">
+          Back to My Garden
+        </Link>
+      </main>
+    );
+  }
 
   const plant = gardenPlant.plant;
 
   return (
-    <main>
-      <Link to="/my-garden">Back to My Garden</Link>
+    <main className="detail-page">
+      <Link to="/my-garden">
+        Back to My Garden
+      </Link>
 
       <h1>
         {gardenPlant.customName || plant?.commonName}
@@ -106,17 +123,15 @@ if (!gardenPlant) {
 
       <p>Plant: {plant?.commonName}</p>
 
-      <p>Scientific Name: {plant?.scientificName}</p>
+      <p className="scientific-name">
+        Scientific Name: {plant?.scientificName}
+      </p>
 
-      {plant?.image ? (
-        <img
-          src={plant.image}
-          alt={plant.commonName}
-          width="300"
-        />
-      ) : (
-        <p>No image available</p>
-      )}
+      <img
+        src={plant?.image || "/plant-placeholder.png"}
+        alt={plant?.image ? plant.commonName : "Default plant illustration"}
+        width="300"
+      />
 
       <h2>My Plant Information</h2>
 
@@ -129,51 +144,56 @@ if (!gardenPlant) {
 
       <p>Notes: {gardenPlant.notes || "No notes"}</p>
 
-      <Link to={`/garden/${gardenPlant._id}/edit`}>
-      Edit Plant
+      <Link
+        className="secondary-button"
+        to={`/garden/${gardenPlant._id}/edit`}
+      >
+        Edit Plant
       </Link>
 
       <h2>About This Plant</h2>
 
       <p>
-      {plant?.description || "No description available"}
-     </p>
+        {plant?.description || "No description available"}
+      </p>
 
       <p>
-      Category: {plant?.category || "Unknown"}
-       </p>
+        Category: {plant?.category || "Unknown"}
+      </p>
 
-       <h2>General Plant Care</h2>
+      <h2>General Plant Care</h2>
 
       <p>
-      Watering: {plant?.watering || "Not available"}
-    </p>
+        Watering: {plant?.watering || "Not available"}
+      </p>
 
-    <p>
-     Sunlight: {plant?.sunlight || "Not available"}
-    </p>
+      <p>
+        Sunlight: {plant?.sunlight || "Not available"}
+      </p>
 
-    <p>
-      Soil: {plant?.soil || "Not available"}
-    </p>
+      <p>
+        Soil: {plant?.soil || "Not available"}
+      </p>
 
-   {plant?.careSource === "Gemini" && (
-    <p>
-    Includes AI-generated care guidance.
-    Adjust according to your plant's growing
-    conditions.
-    </p>
-)}
+      {plant?.careSource === "Gemini" && (
+        <p className="care-notice">
+          Includes AI-generated care guidance.
+          Adjust according to your plant's growing conditions.
+        </p>
+      )}
 
+      {deleteError && (
+        <p className="error">{deleteError}</p>
+      )}
 
-      {deleteError && <p>{deleteError}</p>}
-
-    <button type="button" onClick={handleDelete} disabled={deleting}>
-     {deleting ? "Deleting..." : "Delete Plant"}
-    </button>
-
-
-
+      <button
+        className="delete-button"
+        type="button"
+        onClick={handleDelete}
+        disabled={deleting}
+      >
+        {deleting ? "Deleting..." : "Delete Plant"}
+      </button>
     </main>
   );
 }

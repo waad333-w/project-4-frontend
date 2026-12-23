@@ -32,9 +32,7 @@ function Signup() {
       await signUp(formData);
       navigate("/sign-in");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to sign up"
-      );
+      setError(err.response?.data?.message || "Unable to sign up");
       setSubmitting(false);
     }
   }
@@ -44,9 +42,8 @@ function Signup() {
   }
 
   return (
-    <main>
+    <main className="auth-page">
       <h1>Sign Up</h1>
-
       <p className="error">{error}</p>
 
       <form onSubmit={handleSubmit}>
@@ -99,13 +96,11 @@ function Signup() {
         </div>
 
         <div>
-          <button disabled={isFormInvalid() || submitting}>
+          <button type="submit" disabled={isFormInvalid() || submitting}>
             {submitting ? "Signing up..." : "Sign Up"}
           </button>
 
-          <button type="button" onClick={() => navigate("/")}>
-            Cancel
-          </button>
+          <button type="button" onClick={() => navigate("/")}>Cancel</button>
         </div>
       </form>
     </main>

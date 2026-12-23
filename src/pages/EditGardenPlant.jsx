@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router";
-import { getGardenPlant , updateGardenPlant} from "../services/gardenService";
+import { getGardenPlant, updateGardenPlant } from "../services/gardenService";
 
 function EditGardenPlant() {
   const { id } = useParams();
-
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -15,10 +14,9 @@ function EditGardenPlant() {
   });
 
   const [submitting, setSubmitting] = useState(false);
-
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const[submitError, setSubmitError]= useState("");
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     async function fetchGardenPlant() {
@@ -32,10 +30,7 @@ function EditGardenPlant() {
           status: data.status || "Healthy",
         });
       } catch (err) {
-        setLoadError(
-          err.response?.data?.message ||
-            "Unable to load garden plant."
-        );
+        setLoadError(err.response?.data?.message || "Unable to load garden plant.");
       } finally {
         setLoading(false);
       }
@@ -52,48 +47,43 @@ function EditGardenPlant() {
   }
 
   async function handleSubmit(event) {
-  event.preventDefault();
-  try {
-    setSubmitting(true);
-    setSubmitError("");
+    event.preventDefault();
 
-    await updateGardenPlant(id, formData);
+    try {
+      setSubmitting(true);
+      setSubmitError("");
 
-    navigate(`/garden/${id}`);
-  } catch (err) {
-    setSubmitError(
-      err.response?.data?.message || "Unable to update garden plant."
-    );
-  } finally {
-    setSubmitting(false);
+      await updateGardenPlant(id, formData);
+      navigate(`/garden/${id}`);
+    } catch (err) {
+      setSubmitError(err.response?.data?.message || "Unable to update garden plant.");
+    } finally {
+      setSubmitting(false);
+    }
   }
-}
 
-if(loading){
-  return <p>Loading garden plant ...</p>
-}
+  if (loading) {
+    return <main><p className="loading-message">Loading garden plant...</p></main>;
+  }
 
-if (loadError) {
-  return (
-  <main>
-    <p>{loadError}</p>
-    <Link to="/my-garden">Back to My Garden</Link>
-  </main>
-  );
-}
-
-
+  if (loadError) {
+    return (
+      <main className="edit-page">
+        <p className="error">{loadError}</p>
+        <Link to="/my-garden">Back to My Garden</Link>
+      </main>
+    );
+  }
 
   return (
-    <main>
+    <main className="edit-page">
       <h1>Edit Garden Plant</h1>
 
-      {submitError && <p>{submitError}</p>}
+      {submitError && <p className="error">{submitError}</p>}
 
       <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="customName">Custom Name:</label>
-
           <input
             type="text"
             id="customName"
@@ -104,10 +94,7 @@ if (loadError) {
         </div>
 
         <div>
-          <label htmlFor="wateringFrequency">
-            Watering Frequency:
-          </label>
-
+          <label htmlFor="wateringFrequency">Watering Frequency:</label>
           <input
             type="text"
             id="wateringFrequency"
@@ -119,7 +106,6 @@ if (loadError) {
 
         <div>
           <label htmlFor="status">Status:</label>
-
           <select
             id="status"
             name="status"
@@ -135,7 +121,6 @@ if (loadError) {
 
         <div>
           <label htmlFor="notes">Notes:</label>
-
           <textarea
             id="notes"
             name="notes"
@@ -145,7 +130,7 @@ if (loadError) {
         </div>
 
         <button type="submit" disabled={submitting}>
-          {submitting? "Saving...":"Save Changes"}
+          {submitting ? "Saving..." : "Save Changes"}
         </button>
 
         <Link to={`/garden/${id}`}>Cancel</Link>
@@ -153,6 +138,5 @@ if (loadError) {
     </main>
   );
 }
-
 
 export default EditGardenPlant;

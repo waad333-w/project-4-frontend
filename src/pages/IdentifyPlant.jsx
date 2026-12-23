@@ -21,10 +21,7 @@ function IdentifyPlant() {
 
     if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-    ];
+    const allowedTypes = ["image/jpeg", "image/png"];
 
     if (!allowedTypes.includes(file.type)) {
       setError("Please select a JPG or PNG image.");
@@ -39,11 +36,9 @@ function IdentifyPlant() {
     setImage(file);
 
     const reader = new FileReader();
-
     reader.onload = () => {
       setPreview(reader.result);
     };
-
     reader.readAsDataURL(file);
   }
 
@@ -61,14 +56,12 @@ function IdentifyPlant() {
       setResult(null);
 
       const data = await identifyPlant(image);
-
       setResult(data);
-
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        err.response?.data?.err ||
-        "Unable to identify plant."
+          err.response?.data?.err ||
+          "Unable to identify plant."
       );
     } finally {
       setLoading(false);
@@ -76,20 +69,13 @@ function IdentifyPlant() {
   }
 
   return (
-    <main>
+    <main className="identify-page">
       <h1>Identify a Plant</h1>
+      <p>Upload a photo to discover your plant and learn how to care for it.</p>
 
-      <p>
-        Upload a photo to discover your plant
-        and learn how to care for it.
-      </p>
-
-      <form onSubmit={handleSubmit}>
+      <form className="upload-form" onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="image">
-            Upload Plant Photo:
-          </label>
-
+          <label htmlFor="image">Upload Plant Photo:</label>
           <input
             type="file"
             id="image"
@@ -105,84 +91,46 @@ function IdentifyPlant() {
 
         {preview && (
           <div>
-            <img
-              src={preview}
-              alt="Uploaded plant"
-              width="300"
-            />
+            <img src={preview} alt="Uploaded plant" width="300" />
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={!image || loading}
-        >
-          {loading
-            ? "Identifying Plant..."
-            : result
-            ? "Identify Again"
-            : "Identify Plant"}
+        <button type="submit" disabled={!image || loading}>
+          {loading ? "Identifying Plant..." : result ? "Identify Again" : "Identify Plant"}
         </button>
       </form>
 
       {loading && (
-        <p>
-          Identifying your plant and retrieving
-          care information. Please wait...
+        <p className="loading-message">
+          Identifying your plant and retrieving care information. Please wait...
         </p>
       )}
 
-      {error && <p>{error}</p>}
+      {error && <p className="error">{error}</p>}
 
       {result && (
-        <section>
+        <section className="result-panel">
           <h2>Identification Result</h2>
-
           <h3>{result.commonName}</h3>
+          <p className="scientific-name">Scientific Name: {result.scientificName}</p>
+          <p>AI Confidence: {result.confidence}%</p>
 
-          <p>
-            Scientific Name: {result.scientificName}
-          </p>
-
-          <p>
-            AI Confidence: {result.confidence}%
-          </p>
-
-          <p>
-            AI identification is a prediction.
-            Please check the result before saving.
+          <p className="care-notice">
+            AI identification is a prediction. Please check the result before saving.
           </p>
 
           {result.plant ? (
             <>
               <h2>About This Plant</h2>
-
-              <p>
-                {result.plant.description ||
-                  "No description available"}
-              </p>
-
-              <p>
-                Category: {result.plant.category}
-              </p>
+              <p>{result.plant.description || "No description available"}</p>
+              <p>Category: {result.plant.category}</p>
 
               <h2>Plant Care</h2>
+              <p>Watering: {result.plant.watering}</p>
+              <p>Sunlight: {result.plant.sunlight}</p>
+              <p>Soil: {result.plant.soil}</p>
 
-              <p>
-                Watering: {result.plant.watering}
-              </p>
-
-              <p>
-                Sunlight: {result.plant.sunlight}
-              </p>
-
-              <p>
-                Soil: {result.plant.soil}
-              </p>
-
-              {result.message && (
-                <p>{result.message}</p>
-              )}
+              {result.message && <p className="care-notice">{result.message}</p>}
 
               <AddToGarden
                 key={result.plant.externalId}
@@ -191,14 +139,8 @@ function IdentifyPlant() {
             </>
           ) : (
             <div>
-              <p>
-                {result.message ||
-                  "Plant information is unavailable."}
-              </p>
-
-              <Link to="/plants">
-                Explore Other Plants
-              </Link>
+              <p>{result.message || "Plant information is unavailable."}</p>
+              <Link to="/plants">Explore Other Plants</Link>
             </div>
           )}
         </section>
@@ -206,14 +148,9 @@ function IdentifyPlant() {
 
       <p>
         Plant identification powered by{" "}
-        <a
-          href="https://my.plantnet.org/"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href="https://my.plantnet.org/" target="_blank" rel="noreferrer">
           Pl@ntNet
-        </a>
-        .
+        </a>.
       </p>
     </main>
   );
